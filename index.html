@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tarot Companion — Tirage 3 Cartes</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0a0f;--gold:#d4af37;--purple:#6a0dad;--purple-glow:rgba(106,13,173,.4);--gold-glow:rgba(212,175,55,.4);--card-bg:#12121a;--text:#e8e0d0;--text-dim:#8a8078}
+body{font-family:'Cormorant Garamond',serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;position:relative}
+h1,h2,h3,h4,button,.card-name,.position-label{font-family:'Cinzel',serif}
+
+/* Stars background */
+.stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle var(--dur) ease-in-out infinite alternate}
+@keyframes twinkle{0%{opacity:.1;transform:scale(.8)}100%{opacity:var(--max-o);transform:scale(1.2)}}
+
+/* Layout */
+.container{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:2rem 1rem;text-align:center;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+/* Landing */
+#landing{display:flex;flex-direction:column;align-items:center;gap:2rem}
+#landing h1{font-size:clamp(2rem,6vw,3.5rem);color:var(--gold);text-shadow:0 0 30px var(--gold-glow)}
+#landing p{font-size:1.3rem;color:var(--text-dim);max-width:500px;line-height:1.6}
+.btn-main{font-family:'Cinzel',serif;font-size:1.2rem;padding:1rem 2.5rem;background:linear-gradient(135deg,var(--gold),#b8962e);color:var(--bg);border:none;border-radius:8px;cursor:pointer;position:relative;overflow:hidden;transition:all .3s}
+.btn-main:hover{transform:translateY(-2px);box-shadow:0 0 30px var(--gold-glow),0 0 60px rgba(212,175,55,.2)}
+.btn-main::after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:linear-gradient(transparent,rgba(255,255,255,.1),transparent);transform:rotate(45deg);transition:all .5s}
+.btn-main:hover::after{left:100%}
+.subtitle{font-size:1rem;color:var(--purple);letter-spacing:.15em;text-transform:uppercase}
+
+/* Spread */
+#spread{display:none;width:100%}
+#spread h2{font-size:clamp(1.5rem,4vw,2.2rem);color:var(--gold);margin-bottom:2rem;text-shadow:0 0 20px var(--gold-glow)}
+.cards-row{display:flex;justify-content:center;gap:clamp(1rem,3vw,2rem);flex-wrap:wrap;margin-bottom:2rem}
+.position-label{font-size:.9rem;color:var(--purple);letter-spacing:.2em;text-transform:uppercase;margin-bottom:.5rem}
+
+/* Card */
+.card-wrapper{perspective:800px;cursor:pointer}
+.card{width:clamp(140px,25vw,180px);height:clamp(240px,43vw,300px);position:relative;transform-style:preserve-3d;transition:transform .6s ease}
+.card.flipped{transform:rotateY(180deg)}
+.card-face{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:12px;overflow:hidden}
+.card-back{background:var(--card-bg);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;flex-direction:column}
+.card-back-pattern{width:80%;height:80%;border:1px solid rgba(212,175,55,.3);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.5rem;position:relative}
+.card-back-pattern::before{content:'☽ ✦ ☾';font-size:1.5rem;color:var(--gold);opacity:.6}
+.card-back-pattern::after{content:'✧ ⊹ ✧';font-size:1rem;color:var(--purple);opacity:.5}
+.card-back .back-label{font-family:'Cinzel',serif;font-size:.7rem;color:var(--gold);opacity:.5;margin-top:.5rem;letter-spacing:.2em}
+.card-front{background:linear-gradient(145deg,#1a1a2e,#0f0f1a);border:2px solid var(--gold);transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1rem;text-align:center}
+.card-suit-icon{font-size:2.5rem;margin-bottom:.5rem}
+.card-name{font-size:clamp(.75rem,2vw,.95rem);color:var(--gold);margin-bottom:.3rem;line-height:1.2}
+.card-reversed-tag{font-size:.7rem;color:#e74c3c;letter-spacing:.1em;text-transform:uppercase}
+.card-keywords{font-size:.8rem;color:var(--text-dim);margin-top:.5rem;line-height:1.4;font-style:italic}
+.card-wrapper:hover .card:not(.flipped){animation:card-hover .3s ease}
+@keyframes card-hover{0%,100%{transform:rotateY(0)}50%{transform:rotateY(8deg)}}
+
+/* Readings */
+#readings{display:none;width:100%;max-width:800px;margin-top:2rem;animation:fadeUp .6s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.reading-card{background:rgba(18,18,26,.8);border:1px solid rgba(212,175,55,.2);border-radius:12px;padding:1.5rem;margin-bottom:1.2rem;text-align:left}
+.reading-card h3{color:var(--gold);font-size:1.1rem;margin-bottom:.5rem}
+.reading-card h4{color:var(--purple);font-size:.85rem;letter-spacing:.15em;margin-bottom:.3rem}
+.reading-card p{line-height:1.7;font-size:1.05rem}
+.reading-cross{background:linear-gradient(135deg,rgba(106,13,173,.15),rgba(212,175,55,.1));border:1px solid var(--purple);border-radius:12px;padding:2rem;margin-top:1.5rem;text-align:left}
+.reading-cross h3{color:var(--gold);font-size:1.3rem;margin-bottom:1rem;text-align:center}
+.reading-cross p{line-height:1.8;font-size:1.1rem}
+.btn-reset{margin-top:2rem;margin-bottom:2rem}
+
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="container">
+  <div id="landing">
+    <p class="subtitle">✦ Tarot Companion ✦</p>
+    <h1>Découvrez votre Tirage</h1>
+    <p>Concentrez-vous sur votre question, puis laissez les cartes révéler les messages du passé, du présent et du futur.</p>
+    <button class="btn-main" onclick="startReading()">Tirer les Cartes</button>
+  </div>
+
+  <div id="spread">
+    <h2>Votre Tirage</h2>
+    <div class="cards-row">
+      <div>
+        <div class="position-label">Passé</div>
+        <div class="card-wrapper" onclick="flipCard(0)">
+          <div class="card" id="card0">
+            <div class="card-face card-back">
+              <div class="card-back-pattern"></div>
+              <span class="back-label">TAROT</span>
+            </div>
+            <div class="card-face card-front" id="front0"></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="position-label">Présent</div>
+        <div class="card-wrapper" onclick="flipCard(1)">
+          <div class="card" id="card1">
+            <div class="card-face card-back">
+              <div class="card-back-pattern"></div>
+              <span class="back-label">TAROT</span>
+            </div>
+            <div class="card-face card-front" id="front1"></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="position-label">Futur</div>
+        <div class="card-wrapper" onclick="flipCard(2)">
+          <div class="card" id="card2">
+            <div class="card-face card-back">
+              <div class="card-back-pattern"></div>
+              <span class="back-label">TAROT</span>
+            </div>
+            <div class="card-face card-front" id="front2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p id="flip-hint" style="color:var(--text-dim);font-style:italic">Cliquez sur chaque carte pour la révéler</p>
+    <div id="readings"></div>
+  </div>
+</div>
+
+<script>
+const CARDS=[
+// Bâtons
+{name:"As de Bâtons",suit:"batons",icon:"🔥",up:"Nouvelle opportunité, élan créatif, inspiration pure",rev:"Faux départ, manque de direction, énergie dispersée"},
+{name:"2 de Bâtons",suit:"batons",icon:"🔥",up:"Planification, décisions futures, ambition",rev:"Peur de l'inconnu, manque d'ambition, hésitation"},
+{name:"3 de Bâtons",suit:"batons",icon:"🔥",up:"Expansion, commerce, horizons qui s'ouvrent",rev:"Retards, obstacles, frustration"},
+{name:"4 de Bâtons",suit:"batons",icon:"🔥",up:"Célébration, harmonie, foyer chaleureux",rev:"Instabilité, conflit domestique, tension"},
+{name:"5 de Bâtons",suit:"batons",icon:"🔥",up:"Compétition, conflit, tension créative",rev:"Éviter le conflit, compromis, paix fragile"},
+{name:"6 de Bâtons",suit:"batons",icon:"🔥",up:"Victoire, reconnaissance, triomphe mérité",rev:"Échec, manque de reconnaissance, doute"},
+{name:"7 de Bâtons",suit:"batons",icon:"🔥",up:"Défense, persévérance, courage face à l'adversité",rev:"Submergé, abandon, épuisement"},
+{name:"8 de Bâtons",suit:"batons",icon:"🔥",up:"Vitesse, mouvement rapide, progrès soudain",rev:"Retards, frustration, impatience"},
+{name:"9 de Bâtons",suit:"batons",icon:"🔥",up:"Résilience, dernière épreuve avant la victoire",rev:"Épuisement, paranoïa, refus d'abandonner"},
+{name:"10 de Bâtons",suit:"batons",icon:"🔥",up:"Fardeau, surcharge, trop de responsabilités",rev:"Déléguer, lâcher prise, alléger sa charge"},
+{name:"Valet de Bâtons",suit:"batons",icon:"🔥",up:"Enthousiasme, découverte, message inspirant",rev:"Impatience, manque de direction, idées avortées"},
+{name:"Cavalier de Bâtons",suit:"batons",icon:"🔥",up:"Aventure, énergie, passion dévorante",rev:"Impulsivité, précipitation, dispersion"},
+{name:"Dame de Bâtons",suit:"batons",icon:"🔥",up:"Confiance, chaleur, détermination magnétique",rev:"Jalousie, insécurité, domination"},
+{name:"Roi de Bâtons",suit:"batons",icon:"🔥",up:"Leadership, vision, entrepreneur audacieux",rev:"Tyrannie, impulsivité, abus d'autorité"},
+// Coupes
+{name:"As de Coupes",suit:"coupes",icon:"💧",up:"Nouveau sentiment, amour naissant, intuition",rev:"Blocage émotionnel, vide intérieur, repli"},
+{name:"2 de Coupes",suit:"coupes",icon:"💧",up:"Union, partenariat, connexion profonde",rev:"Déséquilibre, rupture, incompréhension"},
+{name:"3 de Coupes",suit:"coupes",icon:"💧",up:"Célébration, amitié, joie partagée",rev:"Excès, isolement, superficialité"},
+{name:"4 de Coupes",suit:"coupes",icon:"💧",up:"Apathie, contemplation, insatisfaction",rev:"Réveil, nouvelle motivation, prise de conscience"},
+{name:"5 de Coupes",suit:"coupes",icon:"💧",up:"Perte, regret, deuil, tristesse",rev:"Acceptation, avancer, trouver la paix"},
+{name:"6 de Coupes",suit:"coupes",icon:"💧",up:"Nostalgie, innocence, doux souvenirs",rev:"Vivre dans le passé, refus de grandir"},
+{name:"7 de Coupes",suit:"coupes",icon:"💧",up:"Illusions, trop de choix, fantasmes",rev:"Clarté, choix décisif, retour au réel"},
+{name:"8 de Coupes",suit:"coupes",icon:"💧",up:"Abandon, quête de sens, départ nécessaire",rev:"Peur du changement, stagnation, attachement"},
+{name:"9 de Coupes",suit:"coupes",icon:"💧",up:"Satisfaction, bien-être, souhait exaucé",rev:"Insatisfaction, avidité, plaisirs vides"},
+{name:"10 de Coupes",suit:"coupes",icon:"💧",up:"Bonheur familial, harmonie, accomplissement",rev:"Dysfonction familiale, idéalisme, désillusion"},
+{name:"Valet de Coupes",suit:"coupes",icon:"💧",up:"Messager du cœur, créativité, rêverie",rev:"Immaturité émotionnelle, naïveté, illusion"},
+{name:"Cavalier de Coupes",suit:"coupes",icon:"💧",up:"Romantisme, proposition, charme irrésistible",rev:"Jalousie, déception, promesses vides"},
+{name:"Dame de Coupes",suit:"coupes",icon:"💧",up:"Intuition, compassion, sagesse du cœur",rev:"Dépendance émotionnelle, sacrifice excessif"},
+{name:"Roi de Coupes",suit:"coupes",icon:"💧",up:"Maîtrise émotionnelle, calme, diplomatie",rev:"Manipulation émotionnelle, froideur, contrôle"},
+// Épées
+{name:"As d'Épées",suit:"epees",icon:"⚔️",up:"Clarté mentale, vérité, percée intellectuelle",rev:"Confusion, brutalité, idées destructrices"},
+{name:"2 d'Épées",suit:"epees",icon:"⚔️",up:"Impasse, déni, refus de choisir",rev:"Confusion accrue, surcharge mentale, paralysie"},
+{name:"3 d'Épées",suit:"epees",icon:"⚔️",up:"Chagrin, peine de cœur, trahison douloureuse",rev:"Guérison, pardon, cicatrisation"},
+{name:"4 d'Épées",suit:"epees",icon:"⚔️",up:"Repos, méditation, récupération nécessaire",rev:"Agitation, burn-out, refus de se reposer"},
+{name:"5 d'Épées",suit:"epees",icon:"⚔️",up:"Conflit, défaite, humiliation amère",rev:"Réconciliation, pardon, tourner la page"},
+{name:"6 d'Épées",suit:"epees",icon:"⚔️",up:"Transition, voyage, laisser le passé derrière",rev:"Bagages émotionnels, résistance au changement"},
+{name:"7 d'Épées",suit:"epees",icon:"⚔️",up:"Ruse, stratégie, tromperie calculée",rev:"Se faire prendre, remords, vérité révélée"},
+{name:"8 d'Épées",suit:"epees",icon:"⚔️",up:"Emprisonnement mental, victimisation, piège",rev:"Libération, nouveau regard, sortir du piège"},
+{name:"9 d'Épées",suit:"epees",icon:"⚔️",up:"Anxiété, cauchemars, inquiétude profonde",rev:"Espoir, sortie de crise, lumière au bout du tunnel"},
+{name:"10 d'Épées",suit:"epees",icon:"⚔️",up:"Fin douloureuse, trahison profonde, rock bottom",rev:"Renaissance, survie, impossible de descendre plus bas"},
+{name:"Valet d'Épées",suit:"epees",icon:"⚔️",up:"Curiosité, vigilance, esprit vif et alerte",rev:"Espionnage, manipulation, rumeurs"},
+{name:"Cavalier d'Épées",suit:"epees",icon:"⚔️",up:"Ambition, action rapide, détermination féroce",rev:"Agressivité, cruauté, précipitation"},
+{name:"Dame d'Épées",suit:"epees",icon:"⚔️",up:"Indépendance, logique, perception aiguisée",rev:"Froideur, amertume, jugement sévère"},
+{name:"Roi d'Épées",suit:"epees",icon:"⚔️",up:"Autorité intellectuelle, justice, vérité",rev:"Tyrannie, abus de pouvoir, manipulation"},
+// Deniers
+{name:"As de Deniers",suit:"deniers",icon:"🪙",up:"Nouvelle opportunité matérielle, prospérité",rev:"Occasion manquée, perte financière"},
+{name:"2 de Deniers",suit:"deniers",icon:"🪙",up:"Équilibre, gestion habile, adaptabilité",rev:"Désorganisation, surcharge, déséquilibre"},
+{name:"3 de Deniers",suit:"deniers",icon:"🪙",up:"Maîtrise, travail d'équipe, compétence reconnue",rev:"Médiocrité, manque d'effort, conflit pro"},
+{name:"4 de Deniers",suit:"deniers",icon:"🪙",up:"Sécurité, possessivité, épargne prudente",rev:"Avarice, peur de perdre, rigidité"},
+{name:"5 de Deniers",suit:"deniers",icon:"🪙",up:"Précarité, isolement, difficulté matérielle",rev:"Reprise, aide extérieure, espoir"},
+{name:"6 de Deniers",suit:"deniers",icon:"🪙",up:"Générosité, partage, équité, don",rev:"Inégalité, dette, exploitation"},
+{name:"7 de Deniers",suit:"deniers",icon:"🪙",up:"Patience, investissement, récolte à venir",rev:"Impatience, mauvais investissement, doute"},
+{name:"8 de Deniers",suit:"deniers",icon:"🪙",up:"Apprentissage, perfectionnement, artisanat",rev:"Perfectionnisme, ennui, routine pesante"},
+{name:"9 de Deniers",suit:"deniers",icon:"🪙",up:"Luxe, indépendance, accomplissement personnel",rev:"Superficialité, dépendance financière"},
+{name:"10 de Deniers",suit:"deniers",icon:"🪙",up:"Richesse, héritage, aboutissement familial",rev:"Perte financière, conflit familial, instabilité"},
+{name:"Valet de Deniers",suit:"deniers",icon:"🪙",up:"Études, opportunité concrète, ambition naissante",rev:"Manque de focus, procrastination"},
+{name:"Cavalier de Deniers",suit:"deniers",icon:"🪙",up:"Travail acharné, routine, fiabilité solide",rev:"Stagnation, paresse, zone de confort"},
+{name:"Dame de Deniers",suit:"deniers",icon:"🪙",up:"Abondance, confort, pragmatisme bienveillant",rev:"Négligence, insécurité, possessivité"},
+{name:"Roi de Deniers",suit:"deniers",icon:"🪙",up:"Richesse, succès, pouvoir matériel établi",rev:"Corruption, matérialisme excessif, contrôle"},
+// Arcanes Majeurs
+{name:"Le Mat",suit:"majeur",num:"0",icon:"🌟",up:"Liberté, voyage, insouciance, nouveau départ",rev:"Inconscience, risque inconsidéré, errance"},
+{name:"Le Bateleur",suit:"majeur",num:"I",icon:"🌟",up:"Créativité, habileté, potentiel infini",rev:"Manipulation, manque de confiance, tromperie"},
+{name:"La Papesse",suit:"majeur",num:"II",icon:"🌟",up:"Intuition, mystère, savoir caché",rev:"Secrets, déconnexion, ignorance volontaire"},
+{name:"L'Impératrice",suit:"majeur",num:"III",icon:"🌟",up:"Fertilité, abondance, nature, création",rev:"Dépendance, étouffement, stérilité"},
+{name:"L'Empereur",suit:"majeur",num:"IV",icon:"🌟",up:"Autorité, structure, stabilité, protection",rev:"Rigidité, tyrannie, excès de contrôle"},
+{name:"Le Pape",suit:"majeur",num:"V",icon:"🌟",up:"Tradition, enseignement, sagesse, guidance",rev:"Dogmatisme, rébellion, conformisme aveugle"},
+{name:"L'Amoureux",suit:"majeur",num:"VI",icon:"🌟",up:"Choix, amour, harmonie, union",rev:"Déséquilibre, mauvais choix, hésitation fatale"},
+{name:"Le Chariot",suit:"majeur",num:"VII",icon:"🌟",up:"Volonté, victoire, détermination triomphante",rev:"Manque de direction, défaite, dispersion"},
+{name:"La Justice",suit:"majeur",num:"VIII",icon:"🌟",up:"Équilibre, vérité, conséquences justes",rev:"Injustice, malhonnêteté, déni de responsabilité"},
+{name:"L'Ermite",suit:"majeur",num:"IX",icon:"🌟",up:"Introspection, solitude, recherche intérieure",rev:"Isolement, rejet, repli sur soi"},
+{name:"La Roue de Fortune",suit:"majeur",num:"X",icon:"🌟",up:"Destin, cycles, changement inévitable",rev:"Malchance, résistance au changement, stagnation"},
+{name:"La Force",suit:"majeur",num:"XI",icon:"🌟",up:"Courage, patience, maîtrise de soi",rev:"Doute, faiblesse, brutalité intérieure"},
+{name:"Le Pendu",suit:"majeur",num:"XII",icon:"🌟",up:"Sacrifice, lâcher-prise, nouvelle perspective",rev:"Résistance, stagnation, sacrifice inutile"},
+{name:"L'Arcane sans Nom",suit:"majeur",num:"XIII",icon:"🌟",up:"Transformation, fin et renouveau profond",rev:"Résistance au changement, stagnation, peur"},
+{name:"Tempérance",suit:"majeur",num:"XIV",icon:"🌟",up:"Équilibre, patience, modération, harmonie",rev:"Excès, impatience, déséquilibre"},
+{name:"Le Diable",suit:"majeur",num:"XV",icon:"🌟",up:"Tentation, attachement, ombre, désirs",rev:"Libération, prise de conscience, rupture des chaînes"},
+{name:"La Maison Dieu",suit:"majeur",num:"XVI",icon:"🌟",up:"Destruction, révélation soudaine, chaos libérateur",rev:"Éviter la catastrophe, résistance, déni"},
+{name:"L'Étoile",suit:"majeur",num:"XVII",icon:"🌟",up:"Espoir, inspiration, sérénité, renouveau",rev:"Désespoir, déconnexion, perte de foi"},
+{name:"La Lune",suit:"majeur",num:"XVIII",icon:"🌟",up:"Illusions, peurs, inconscient, mystère",rev:"Clarté, surmonter ses peurs, lucidité"},
+{name:"Le Soleil",suit:"majeur",num:"XIX",icon:"🌟",up:"Joie, succès, vitalité, bonheur radieux",rev:"Tristesse, pessimisme, éclipse temporaire"},
+{name:"Le Jugement",suit:"majeur",num:"XX",icon:"🌟",up:"Renaissance, bilan, appel, transformation",rev:"Doute, refus de changer, regrets"},
+{name:"Le Monde",suit:"majeur",num:"XXI",icon:"🌟",up:"Accomplissement, complétude, voyage achevé",rev:"Inachevé, manque de clôture, si proche du but"}
+];
+
+const positions=["Passé","Présent","Futur"];
+let drawn=[];
+let flippedCount=0;
+
+// Stars
+function createStars(){const s=document.getElementById('stars');for(let i=0;i<80;i++){const d=document.createElement('div');d.className='star';d.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${Math.random()*2+1}px;height:${Math.random()*2+1}px;--dur:${Math.random()*3+2}s;--max-o:${Math.random()*.6+.2}`;s.appendChild(d)}}
+createStars();
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function startReading(){
+  document.getElementById('landing').style.display='none';
+  document.getElementById('spread').style.display='block';
+  flippedCount=0;
+  document.getElementById('flip-hint').style.display='';
+  document.getElementById('readings').style.display='none';
+  document.getElementById('readings').innerHTML='';
+  // Draw 3 unique cards
+  const shuffled=shuffle([...Array(CARDS.length).keys()]);
+  drawn=shuffled.slice(0,3).map(i=>({...CARDS[i],reversed:Math.random()<.35,index:i}));
+  // Reset card visuals
+  for(let i=0;i<3;i++){
+    const card=document.getElementById('card'+i);
+    card.classList.remove('flipped');
+    const front=document.getElementById('front'+i);
+    const c=drawn[i];
+    const numLabel=c.num?`<span style="color:var(--text-dim);font-size:.75rem">${c.num}</span><br>`:'';
+    front.innerHTML=`
+      <div class="card-suit-icon"${c.reversed?' style="transform:rotate(180deg)"':''}>${c.icon}</div>
+      ${numLabel}
+      <div class="card-name">${c.name}</div>
+      ${c.reversed?'<div class="card-reversed-tag">⟲ Renversée</div>':''}
+      <div class="card-keywords">${c.reversed?c.rev:c.up}</div>
+    `;
+  }
+}
+
+function flipCard(i){
+  const card=document.getElementById('card'+i);
+  if(card.classList.contains('flipped'))return;
+  card.classList.add('flipped');
+  flippedCount++;
+  if(flippedCount===3){
+    document.getElementById('flip-hint').style.display='none';
+    setTimeout(showReadings,700);
+  }
+}
+
+function showReadings(){
+  const r=document.getElementById('readings');
+  let html='';
+  drawn.forEach((c,i)=>{
+    const meaning=c.reversed?c.rev:c.up;
+    const dir=c.reversed?'Renversée':'Droite';
+    html+=`<div class="reading-card"><h4>${positions[i]}</h4><h3>${c.icon} ${c.name} — ${dir}</h3><p>${meaning}</p></div>`;
+  });
+  html+=`<div class="reading-cross"><h3>✦ Lecture Croisée ✦</h3><p>${generateCrossReading()}</p></div>`;
+  html+=`<button class="btn-main btn-reset" onclick="startReading()">Nouveau Tirage</button>`;
+  r.innerHTML=html;
+  r.style.display='block';
+}
+
+function generateCrossReading(){
+  const [past,present,future]=drawn;
+  const pDir=past.reversed?'renversée':'droite';
+  const prDir=present.reversed?'renversée':'droite';
+  const fDir=future.reversed?'renversée':'droite';
+  const pKey=past.reversed?past.rev:past.up;
+  const prKey=present.reversed?present.rev:present.up;
+  const fKey=future.reversed?future.rev:future.up;
+
+  const pastIntro=[
+    `Votre passé est marqué par <strong>${past.name}</strong> (${pDir}), qui évoque ${pKey.toLowerCase()}.`,
+    `<strong>${past.name}</strong> (${pDir}) éclaire votre passé : ${pKey.toLowerCase()}.`,
+    `En position Passé, <strong>${past.name}</strong> (${pDir}) révèle une période de ${pKey.toLowerCase()}.`
+  ];
+  const presentIntro=[
+    `Aujourd'hui, <strong>${present.name}</strong> (${prDir}) indique que vous traversez une phase de ${prKey.toLowerCase()}.`,
+    `Le présent est dominé par <strong>${present.name}</strong> (${prDir}) — ${prKey.toLowerCase()}.`,
+    `Actuellement, <strong>${present.name}</strong> (${prDir}) souligne ${prKey.toLowerCase()}.`
+  ];
+  const futureIntro=[
+    `L'avenir vous réserve <strong>${future.name}</strong> (${fDir}), annonçant ${fKey.toLowerCase()}.`,
+    `En position Futur, <strong>${future.name}</strong> (${fDir}) promet ${fKey.toLowerCase()}.`,
+    `Votre chemin mène vers <strong>${future.name}</strong> (${fDir}) : ${fKey.toLowerCase()}.`
+  ];
+  const links=[
+    `Ce qui a été semé dans le passé influence directement votre situation actuelle, et la direction que vous prenez maintenant déterminera l'issue future.`,
+    `Le fil conducteur de ce tirage vous invite à intégrer les leçons du passé pour naviguer le présent et accueillir ce qui vient.`,
+    `Ces trois cartes dessinent un arc narratif clair : les racines du passé nourrissent le présent et orientent votre destinée.`
+  ];
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  return `${pick(pastIntro)}<br><br>${pick(presentIntro)}<br><br>${pick(futureIntro)}<br><br><em>${pick(links)}</em>`;
+}
+</script>
+</body>
+</html>
